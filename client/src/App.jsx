@@ -3,6 +3,7 @@ import './index.css';
 import Header from './components/Header';
 import OrderList from './components/OrderList';
 import MenuManager from './components/MenuManager';
+import OrderKiosk from './components/OrderKiosk';
 import { useToast, ToastContainer } from './components/Toast';
 
 export default function App() {
@@ -19,6 +20,9 @@ export default function App() {
         )}
         {activeTab === 'menu' && (
           <MenuManager addToast={addToast} />
+        )}
+        {activeTab === 'kiosk' && (
+          <OrderKiosk />
         )}
       </main>
 

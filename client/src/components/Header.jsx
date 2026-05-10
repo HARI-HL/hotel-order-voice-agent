@@ -33,6 +33,16 @@ export default function Header({ activeTab, onTabChange }) {
             <span>🍕</span>
             <span>Menu Manager</span>
           </button>
+          <button
+            id="tab-kiosk"
+            role="tab"
+            aria-selected={activeTab === 'kiosk'}
+            className={`tab-btn tab-btn-kiosk ${activeTab === 'kiosk' ? 'active' : ''}`}
+            onClick={() => onTabChange('kiosk')}
+          >
+            <span>🎙️</span>
+            <span>Place Order</span>
+          </button>
         </nav>
 
         {/* Live Badge */}
