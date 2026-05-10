@@ -5,6 +5,7 @@ const cors = require('cors');
 
 const menuRoutes = require('./routes/menu');
 const orderRoutes = require('./routes/orders');
+const webhookRoutes = require('./routes/webhook');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -47,6 +48,7 @@ app.get('/', (req, res) => {
 // ─── Routes ───────────────────────────────────────────────────────────────────
 app.use('/api/menu', menuRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/webhook', webhookRoutes); // Unified Vapi webhook (function-call + end-of-call)
 
 // ─── 404 Handler ──────────────────────────────────────────────────────────────
 app.use((req, res) => {
