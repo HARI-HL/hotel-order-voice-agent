@@ -1,14 +1,17 @@
 services:
   - type: web
-    name: hotel-order-bot-api
+    name: hotel-order-backend
     runtime: node
     rootDir: server
     buildCommand: npm install
     startCommand: npm start
+    healthCheckPath: /
     envVars:
       - key: MONGO_URI
-        sync: false
+        sync: false          # Set this manually in Render dashboard → Environment
       - key: PORT
-        value: 5000
+        value: 10000         # Render internally routes to 10000; always use process.env.PORT in code
       - key: NODE_ENV
         value: production
+      - key: VAPI_PRIVATE_KEY
+        sync: false          # Set this manually in Render dashboard → Environment
