@@ -1,5 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import Vapi from '@vapi-ai/web';
+import VapiSDK from '@vapi-ai/web';
+
+// Fix for Vite ESM/CJS mismatch — Vapi class may be nested under .default
+const Vapi = VapiSDK.default ?? VapiSDK;
+
 
 const VAPI_PUBLIC_KEY = import.meta.env.VITE_VAPI_PUBLIC_KEY;
 const ASSISTANT_ID = 'c9fca553-4c83-4ba8-b9d4-4d6f61fd2f10';
