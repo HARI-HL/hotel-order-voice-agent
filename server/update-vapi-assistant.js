@@ -49,7 +49,12 @@ IMPORTANT RULES:
 const assistantPayload = {
   name: 'Hotel Order Bot',
   firstMessage: 'Hello! Welcome to Aanandham restaurant.',
+  // NOTE: Vapi uses BOTH fields — serverUrl (legacy) and server.url (current for tool-calls)
   serverUrl: `${BACKEND_URL}/api/webhook`,
+  server: {
+    url: `${BACKEND_URL}/api/webhook`,
+    timeoutSeconds: 20,
+  },
   model: {
     provider: 'openai',
     model: 'gpt-4o',
@@ -131,9 +136,10 @@ async function updateAssistant() {
     console.log('\n✅ Assistant updated successfully!');
     console.log('   Name:', data.name);
     console.log('   Model:', data.model?.model);
-    console.log('   Server URL:', data.serverUrl);
+    console.log('   serverUrl:  ', data.serverUrl);
+    console.log('   server.url: ', data.server?.url);
     console.log('   Functions:', data.model?.functions?.map(f => f.name).join(', ') || 'none');
-    console.log('   Structured Data Schema:', data.analysisPlan?.structuredDataSchema ? '✅ Set' : '❌ Not set');
+    console.log('   Structured Data Schema:', data.analysisPlan?.structuredDataSchema || data.analysisPlan?.structuredDataPlan ? '✅ Set' : '❌ Not set');
     console.log('\n🎉 Ready to take orders! Make a test call now.');
 
   } catch (err) {
