@@ -109,6 +109,36 @@ router.post('/manual', async (req, res) => {
   }
 });
 
+// PATCH /api/orders/patch-phone — After voice call, update most recent order's phone with registered user's number
+router.patch('/patch-phone', async (req, res) => {
+  try {
+    const { phone } = req.body;
+    if (!phone) return res.status(400).json({ success: false, message: 'Phone required' });
+
+    // Find most recent order created in last 3 minutes with Unknown phone
+    const threeMinutesAgo = new Date(Date.now() - 3 * 60 * 1000);
+    let order = await Order.findOne({
+      customerPhone: 'Unknown',
+      createdAt: { $gte: threeMinutesAgo },
+    }).sort({ createdAt: -1 });
+
+    // Fallback: just the most recent order if phone is still Unknown
+    if (!order) {
+      const latest = await Order.findOne({ customerPhone: 'Unknown' }).sort({ createdAt: -1 });
+      if (latest) order = latest;
+    }
+
+    if (!order) return res.json({ success: false, message: 'No order found to update' });
+
+    order.customerPhone = phone;
+    await order.save();
+    console.log(`📞 Patched phone ${phone} onto order ${order._id}`);
+    return res.json({ success: true, order });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 // GET /api/orders/all — Dashboard fetches all orders (newest first)
 router.get('/all', async (req, res) => {
   try {

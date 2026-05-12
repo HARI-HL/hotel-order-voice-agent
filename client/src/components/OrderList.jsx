@@ -1,156 +1,117 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ordersApi } from '../api/api';
 import OrderCard from './OrderCard';
+import { AlertTriangle, CheckCircle2, ClipboardList, Clock, CookingPot, Inbox } from 'lucide-react';
 
-const POLL_INTERVAL = 5000; // 5 seconds
+const POLL = 5000;
 
 export default function OrderList({ addToast }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [statusFilter, setStatusFilter] = useState('All');
+  const [refreshing, setRefreshing] = useState(false);
+  const [filter, setFilter] = useState('All');
 
   const fetchOrders = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    else setIsRefreshing(true);
-    try {
-      const res = await ordersApi.getAll();
-      setOrders(res.data.orders || []);
-      setError('');
-    } catch (err) {
-      setError('Failed to load orders. Make sure your backend is running.');
-    } finally {
-      setLoading(false);
-      setIsRefreshing(false);
-    }
+    if (!silent) setLoading(true); else setRefreshing(true);
+    try { const r = await ordersApi.getAll(); setOrders(r.data.orders || []); setError(''); }
+    catch { setError('Failed to load orders. Make sure the backend is running.'); }
+    finally { setLoading(false); setRefreshing(false); }
   }, []);
 
-  // Initial load
-  useEffect(() => {
-    fetchOrders(false);
-  }, [fetchOrders]);
+  useEffect(() => { fetchOrders(false); }, [fetchOrders]);
+  useEffect(() => { const id = setInterval(() => fetchOrders(true), POLL); return () => clearInterval(id); }, [fetchOrders]);
 
-  // Polling every 5s
-  useEffect(() => {
-    const interval = setInterval(() => fetchOrders(true), POLL_INTERVAL);
-    return () => clearInterval(interval);
-  }, [fetchOrders]);
-
-  function handleStatusChange(id, newStatus) {
-    setOrders((prev) =>
-      prev.map((o) => (o._id === id ? { ...o, status: newStatus } : o))
-    );
-  }
-
-  function handleDelete(id) {
-    setOrders((prev) => prev.filter((o) => o._id !== id));
-  }
-
-  // Stats
   const stats = {
     total: orders.length,
-    pending: orders.filter((o) => o.status === 'Pending').length,
-    cooking: orders.filter((o) => o.status === 'Cooking').length,
-    delivered: orders.filter((o) => o.status === 'Delivered').length,
+    pending: orders.filter(o => o.status === 'Pending').length,
+    cooking: orders.filter(o => o.status === 'Cooking').length,
+    delivered: orders.filter(o => o.status === 'Delivered').length,
   };
+  const filtered = filter === 'All' ? orders : orders.filter(o => o.status === filter);
 
-  // Filtered list
-  const filtered = statusFilter === 'All' ? orders : orders.filter((o) => o.status === statusFilter);
-
-  if (loading) {
-    return (
-      <div className="loading-wrapper">
-        <div className="spinner" aria-label="Loading orders" />
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Loading orders...</p>
-      </div>
-    );
-  }
+  if (loading) return (
+    <div className="flex flex-col items-center justify-center py-32 gap-4">
+      <div className="w-12 h-12 border-4 border-orange-100 border-t-orange-500 rounded-full spin-anim" />
+      <p className="text-gray-400">Loading orders...</p>
+    </div>
+  );
 
   return (
-    <section aria-label="Live orders feed">
-      {/* Page Header */}
-      <div className="page-header">
+    <div>
+      {/* Page header */}
+      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
-          <h2 className="page-title">Live Orders</h2>
-          <p className="page-subtitle">Auto-refreshes every 5 seconds</p>
+          <h2 className="font-playfair text-3xl font-bold text-gray-900">Live Orders</h2>
+          <p className="text-gray-400 text-sm mt-0.5">Auto-refreshes every 5 seconds</p>
         </div>
-        <div className="refresh-info">
-          {isRefreshing && <span className="refresh-spinner" aria-label="Refreshing" />}
-          <span>Last updated: {new Date().toLocaleTimeString('en-IN')}</span>
+        <div className="flex items-center gap-2 text-xs text-gray-400">
+          {refreshing && <div className="w-3.5 h-3.5 border-2 border-gray-200 border-t-orange-500 rounded-full spin-anim" />}
+          Last updated: {new Date().toLocaleTimeString('en-IN')}
         </div>
       </div>
 
-      {/* Error Banner */}
       {error && (
-        <div className="error-banner" role="alert">
-          ⚠️ {error}
+        <div className="mb-5 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+          <span>{error}</span>
         </div>
       )}
 
-      {/* Stats Row */}
-      <div className="stats-row">
-        <div className="stat-card">
-          <div className="stat-label">Total Orders</div>
-          <div className="stat-value orange">{stats.total}</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-label">Pending</div>
-          <div className="stat-value yellow">{stats.pending}</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-label">Cooking</div>
-          <div className="stat-value blue">{stats.cooking}</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-label">Delivered</div>
-          <div className="stat-value green">{stats.delivered}</div>
-        </div>
+      {/* Stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        {[
+          { label: 'Total Orders', val: stats.total, color: 'text-orange-500' },
+          { label: 'Pending', val: stats.pending, color: 'text-yellow-600' },
+          { label: 'Cooking', val: stats.cooking, color: 'text-blue-600' },
+          { label: 'Delivered', val: stats.delivered, color: 'text-green-600' },
+        ].map(s => (
+          <div key={s.label} className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+            <div className="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-2">{s.label}</div>
+            <div className={`font-playfair text-4xl font-bold ${s.color}`}>{s.val}</div>
+          </div>
+        ))}
       </div>
 
-      {/* Status Filter */}
-      <div className="category-filter" role="group" aria-label="Filter by status">
-        {['All', 'Pending', 'Cooking', 'Delivered'].map((s) => (
-          <button
-            key={s}
-            id={`filter-${s.toLowerCase()}`}
-            className={`cat-btn ${statusFilter === s ? 'active' : ''}`}
-            onClick={() => setStatusFilter(s)}
-          >
-            {s === 'All' ? '📋 All' : s === 'Pending' ? '⏳ Pending' : s === 'Cooking' ? '🍳 Cooking' : '✅ Delivered'}
-            {s !== 'All' && (
-              <span style={{ marginLeft: '4px', opacity: 0.7 }}>
-                ({s === 'Pending' ? stats.pending : s === 'Cooking' ? stats.cooking : stats.delivered})
-              </span>
-            )}
+      {/* Filter */}
+      <div className="flex flex-wrap gap-2 mb-6">
+        {[
+          { key: 'All', label: 'All', Icon: ClipboardList },
+          { key: 'Pending', label: 'Pending', Icon: Clock },
+          { key: 'Cooking', label: 'Cooking', Icon: CookingPot },
+          { key: 'Delivered', label: 'Delivered', Icon: CheckCircle2 },
+        ].map(f => (
+          <button key={f.key} id={`filter-${f.key.toLowerCase()}`} onClick={() => setFilter(f.key)}
+            className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${filter === f.key ? 'bg-orange-500 text-white shadow' : 'bg-white border border-gray-200 text-gray-600 hover:border-orange-300 hover:text-orange-600'}`}>
+            <span className="inline-flex items-center gap-2">
+              <f.Icon className="w-4 h-4" aria-hidden="true" />
+              <span>{f.label}</span>
+            </span>
+            {f.key !== 'All' && <span className="ml-1.5 opacity-70">({stats[f.key.toLowerCase()]})</span>}
           </button>
         ))}
       </div>
 
-      {/* Order Grid */}
+      {/* Orders grid */}
       {filtered.length === 0 ? (
-        <div className="empty-state">
-          <span className="empty-icon">📭</span>
-          <h3>No {statusFilter !== 'All' ? statusFilter.toLowerCase() : ''} orders yet</h3>
-          <p>
-            {statusFilter === 'All'
-              ? 'Orders will appear here when customers call and place orders via the AI voice agent.'
-              : `No orders with status "${statusFilter}" at the moment.`}
+        <div className="text-center py-24">
+          <Inbox className="w-16 h-16 text-gray-300 mx-auto mb-4" aria-hidden="true" />
+          <h3 className="font-playfair text-2xl font-bold text-gray-600 mb-2">No {filter !== 'All' ? filter.toLowerCase() : ''} orders yet</h3>
+          <p className="text-gray-400 text-sm">
+            {filter === 'All' ? 'Orders appear here when customers place them via the AI voice agent.' : `No "${filter}" orders at the moment.`}
           </p>
         </div>
       ) : (
-        <div className="orders-grid">
-          {filtered.map((order) => (
-            <OrderCard
-              key={order._id}
-              order={order}
-              onStatusChange={handleStatusChange}
-              onDelete={handleDelete}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          {filtered.map(order => (
+            <OrderCard key={order._id} order={order}
+              onStatusChange={(id, s) => setOrders(p => p.map(o => o._id === id ? { ...o, status: s } : o))}
+              onDelete={id => setOrders(p => p.filter(o => o._id !== id))}
               addToast={addToast}
             />
           ))}
         </div>
       )}
-    </section>
+    </div>
   );
 }

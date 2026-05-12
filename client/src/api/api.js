@@ -23,6 +23,7 @@ export const ordersApi = {
   createManual: (data) => api.post('/api/orders/manual', data),
   updateStatus: (id, status) => api.patch(`/api/orders/${id}/status`, { status }),
   deleteOrder: (id) => api.delete(`/api/orders/${id}`),
+  patchPhone: (phone) => api.patch('/api/orders/patch-phone', { phone }),
 };
 
 export default api;
