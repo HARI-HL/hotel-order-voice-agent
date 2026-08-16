@@ -7,7 +7,7 @@ require('dotenv').config();
 
 const VAPI_PRIVATE_KEY = process.env.VAPI_PRIVATE_KEY;
 const ASSISTANT_ID = process.env.VAPI_ASSISTANT_ID;
-const BACKEND_URL = 'https://hotel-order-voice-agent.onrender.com';
+const BACKEND_URL = 'https://hotel-order-voice-agent-production.up.railway.app';
 
 if (!VAPI_PRIVATE_KEY || !ASSISTANT_ID) {
   console.error('❌ Missing VAPI_PRIVATE_KEY or VAPI_ASSISTANT_ID in .env');
