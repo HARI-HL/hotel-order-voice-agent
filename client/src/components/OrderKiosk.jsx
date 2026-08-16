@@ -4,7 +4,7 @@ import { AlertTriangle, CheckCircle2, Mic, Phone, User, Bot } from 'lucide-react
 
 const Vapi = VapiSDK.default ?? VapiSDK;
 const VAPI_PUBLIC_KEY = import.meta.env.VITE_VAPI_PUBLIC_KEY;
-const ASSISTANT_ID = 'c9fca553-4c83-4ba8-b9d4-4d6f61fd2f10';
+const ASSISTANT_ID = '3b33be21-17cc-4dc9-afa0-f65ba0c37fd3';
 const API_URL = import.meta.env.VITE_API_URL;
 
 export default function OrderKiosk({ userPhone = '', userName = '' }) {
